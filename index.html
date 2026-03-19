@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Mi Gaby</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #ffe5ec;
+    overflow: hidden;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.container, #app {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+button {
+    font-size: 16px;
+    padding: 12px 25px;
+    border-radius: 12px;
+    border: none;
+    margin: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.1);
+}
+
+#texto {
+    font-size: 18px;
+    font-weight: bold;
+    background: #ff8fab;
+    padding: 15px;
+    border-radius: 10px;
+    width: 80%;
+    color: #3a0a1a;
+    margin: 20px 0;
+}
+
+#girasol {
+    position: fixed;
+    font-size: 120px;
+    display: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    transition: 0.8s;
+    text-align: center;
+    z-index: 10;
+}
+
+#girasol button {
+    margin-top: 20px;
+    background: white;
+    opacity: 0;
+    transition: 0.5s;
+}
+
+#mensajeFinal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #ff8fab;
+    padding: 25px;
+    border-radius: 15px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #3a0a1a;
+    display: none;
+    z-index: 10;
+}
+
+#cine {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.6s;
+    z-index: 5;
+}
+</style>
+</head>
+
+<body>
+
+<div id="cine"></div>
+<canvas id="canvas"></canvas>
+
+
+<div id="girasol">
+    🌻<br>
+    <button onclick="volver()">Regresar 💖</button>
+</div>
+
+<div id="mensajeFinal">
+    Mi princesita hermosa 💖🌻<br><br>
+    Te amo con todo mi corazón...<br>
+    eres lo más bonito que tengo 🥺❤️
+</div>
+
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_6c5d8f6b9d.mp3">
+</audio>
+
+<audio id="music2">
+    <source src="https://cdn.pixabay.com/audio/2022/10/30/audio_9464c59d5d.mp3">
+</audio>
+
+<div class="container" id="intro">
+    <h1 style="color:#6a040f;">Para ti, mi Gaby hermosa 💖</h1>
+    <p style="color:#7a1e3a;">
+        Hice esto con todo mi amor para ti...<br>
+        Presiona empezar y míralo 💌
+    </p>
+    <button onclick="empezar()" style="background:#ff8fab;">Empezar 💖</button>
+</div>
+
+<div id="app" style="display:none;">
+    <h2>Presiona este botón 💖</h2>
+    <div id="texto"></div>
+    <button onclick="mostrar()" style="background:#ff8fab;">Presióname 💌</button>
+    <button onclick="sorpresa()" style="background:#ffd166;">Sorpresa 🌻</button>
+    <button onclick="salir()" style="background:#cdb4db;">Salir 💔</button>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const music = document.getElementById("music");
+const music2 = document.getElementById("music2");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let elementos = [];
+let animando = true;
+
+function vibrar(t = 50) {
+    if (navigator.vibrate) navigator.vibrate(t);
+}
+
+function empezar() {
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("app").style.display = "flex";
+    music.play().catch(()=>{});
+    crearAnimacion();
+    animar();
+}
+
+function crearAnimacion() {
+    elementos = [];
+    for (let i = 0; i < 40; i++) {
+        elementos.push({x: Math.random()*canvas.width,y: Math.random()*canvas.height,text:"💖",speed: Math.random()+0.5});
+    }
+    for (let i = 0; i < 35; i++) {
+        elementos.push({x: Math.random()*canvas.width,y: Math.random()*canvas.height,text:"🌻",speed: Math.random()+0.4});
+    }
+}
+
+function animar() {
+    if (!animando) return;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    elementos.forEach(e=>{
+        ctx.font="22px Arial";
+        ctx.fillText(e.text,e.x,e.y);
+        e.y-=e.speed;
+        if(e.y<0){e.y=canvas.height;e.x=Math.random()*canvas.width;}
+    });
+    requestAnimationFrame(animar);
+}
+
+let frases=[
+"Eres el amor de mi vida...",
+"La persona que ilumina mis días...",
+"La razón por la que sonrío sin motivo...",
+"Mi lugar seguro en este mundo...",
+"Y la mujer que quiero amar siempre...",
+"Gaby, mami... mi amor... te amo muchísimo ❤️🌻"
+];
+
+let indice=0;
+
+function escribir(texto,i=0){
+    if(i<=texto.length){
+        document.getElementById("texto").innerText=texto.substring(0,i);
+        setTimeout(()=>escribir(texto,i+1),25);
+    }
+}
+
+function mostrar(){
+    vibrar();
+    if(indice<frases.length){
+        escribir(frases[indice]);
+        indice++;
+    }else{
+        escribir("Te lo repetiría mil veces más... porque te amo 💖🌻");
+    }
+}
+
+function cine(){
+    const c=document.getElementById("cine");
+    c.style.opacity=1;
+    setTimeout(()=>c.style.opacity=0,1200);
+}
+
+function sorpresa(){
+    vibrar(200);
+    animando=false;
+    cine();
+    music.pause();
+    music2.play();
+
+    document.getElementById("app").style.display="none";
+
+    const g=document.getElementById("girasol");
+    g.style.display="block";
+
+    setTimeout(()=>{
+        g.style.transform="translate(-50%,-50%) scale(1.5)";
+    },50);
+
+    setTimeout(()=>{
+        g.querySelector("button").style.opacity=1;
+    },500);
+}
+
+function volver(){
+    vibrar();
+
+    const g=document.getElementById("girasol");
+    g.style.display="none";
+    g.style.transform="translate(-50%,-50%) scale(0)";
+    g.querySelector("button").style.opacity=0;
+
+    document.getElementById("app").style.display="flex";
+
+    animando=true;
+    animar();
+
+    music2.pause();
+    music.play().catch(()=>{});
+}
+
+function salir(){
+    vibrar(200);
+    animando=false;
+    cine();
+    music.pause();
+    music2.play();
+
+    document.getElementById("app").style.display="none";
+    document.getElementById("mensajeFinal").style.display="block";
+}
+</script>
+
+</body>
+</html>
